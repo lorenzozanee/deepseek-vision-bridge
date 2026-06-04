@@ -1,0 +1,16 @@
+# API keys — NEVER commit real keys
+vision-keys.json
+
+# Python
+__pycache__/
+*.pyc
+
+# macOS
+.DS_Store
+
+# Ruff cache
+.ruff_cache/
+
+# Temp files from hook
+vision_desc_*.txt
+vision_fallback_*.txt

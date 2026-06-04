@@ -1,0 +1,9 @@
+{
+  "_instructions": "Copy this file to vision-keys.json, then add your API keys. Keep chmod 600!",
+  "qwen": "sk-your-alibaba-bailian-key",
+  "zhipu": "your-zhipu-api-key",
+  "stepfun": "sk-your-stepfun-key",
+  "hunyuan": "sk-your-tencent-hunyuan-key",
+  "yi": "your-yi-api-key",
+  "kimi": "sk-your-moonshot-kimi-key"
+}
