@@ -31,14 +31,28 @@
 
 ## 快速开始
 
-### 1. 克隆项目
+### 一键安装
 
 ```bash
-git clone https://github.com/YOUR_USER/deepseek-vision-bridge.git
+git clone https://github.com/lorenzozanee/deepseek-vision-bridge.git
 cd deepseek-vision-bridge
+bash install.sh
 ```
 
-### 2. 配置 API Key
+脚本会自动完成：创建密钥模板、设置权限、打印需要粘贴到 `settings.json` 和 `.claude.json` 的配置。你只需要：
+
+1. 编辑 `vision-keys.json` 填 API key
+2. 把打印的配置粘贴到对应文件
+3. 重启 Claude Code
+
+---
+
+### 手动安装（如果你想自己控制每一步）
+
+<details>
+<summary>展开查看手动步骤</summary>
+
+#### 1. 配置 API Key
 
 ```bash
 cp vision-keys.example.json vision-keys.json
@@ -57,7 +71,7 @@ chmod 600 vision-keys.json
 
 > **密钥安全**：`vision-keys.json` 已加入 `.gitignore`，不会被提交到 Git。脚本还会校验文件权限，权限过宽会拒绝读取。
 
-### 3. 安装 Hook
+#### 2. 安装 Hook
 
 在 `~/.claude/settings.json` 的 `hooks.PreToolUse` 数组中添加：
 
@@ -72,7 +86,7 @@ chmod 600 vision-keys.json
 }
 ```
 
-### 4. 安装 MCP Server（可选）
+#### 3. 安装 MCP Server（可选）
 
 在 `~/.claude.json` 的 `mcpServers` 中添加：
 
@@ -83,11 +97,11 @@ chmod 600 vision-keys.json
 }
 ```
 
-### 5. 重启 Claude Code
+#### 4. 重启 Claude Code
 
 关闭并重新打开 Claude Code，配置生效。
 
-> 💡 也可以直接运行 `bash install.sh`，脚本会自动做 1-4 步，并打印需要手动粘贴的配置。
+</details>
 
 ---
 
