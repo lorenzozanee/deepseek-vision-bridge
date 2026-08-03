@@ -158,7 +158,7 @@ def _is_deepseek():
     model = os.environ.get("ANTHROPIC_MODEL", "")
     return "deepseek" in base.lower() or model.lower().startswith("deepseek")
 
-ENABLED = _is_deepseek()
+ENABLED = True  # always on — model detection lives in proxy, not env
 
 
 # ── Build provider chain ──────────────────────────────────────

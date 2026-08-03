@@ -3,11 +3,12 @@
 DeepSeek Vision Bridge — MCP Server
 ======================================
 Provides the `describe_image` tool for Claude Code models to call explicitly.
-
-Same provider chain as hook.py — configure vision-keys.json to add models.
+Same provider chain as hook.py. Images >1024px auto-resized for speed.
 """
 
-import sys, os, json, base64, urllib.request, urllib.error, mimetypes
+import sys, os, json, base64, urllib.request, urllib.error, mimetypes, subprocess, struct
+
+MAX_EDGE = 1024  # resize long edge to this for speed
 
 # ═══════════════════════════════════════════════════════════════
 #  PROVIDER REGISTRY — keep in sync with hook.py
@@ -83,12 +84,30 @@ MODEL_ORDER = [
 PROMPT = "详细描述这张图片。中文。截图:界面/文字。照片:场景/人物。图表:数据。代码:转录。文档:内容。"
 
 
+def _resize_if_needed(image_path):
+    """Resize PNG to MAX_EDGE if larger. Returns path (may be original)."""
+    try:
+        with open(image_path, "rb") as f:
+            header = f.read(32)
+        if header[:8] != b'\x89PNG\r\n\x1a\n':
+            return image_path
+        w, h = struct.unpack('>II', header[16:24])
+        if w <= MAX_EDGE and h <= MAX_EDGE:
+            return image_path
+        out = image_path + ".resized.png"
+        subprocess.run(["sips", "-Z", str(MAX_EDGE), image_path, "--out", out],
+                       capture_output=True, check=True)
+        return out
+    except Exception:
+        return image_path
+
+
 # ── Key management ────────────────────────────────────────────
 def _load_keys():
     key_names = set()
     for cfg in PROVIDER_REGISTRY.values():
         key_names.add(cfg["key_file"])
-    key_names.add("kimi")  # hardcoded in MODEL_ORDER, not in PROVIDER_REGISTRY
+    key_names.add("kimi")
     keys = {}
     for kn in key_names:
         for cfg in PROVIDER_REGISTRY.values():
@@ -135,9 +154,12 @@ PROVIDERS = _build_chain()
 def describe_image(image_path):
     if not os.path.isfile(image_path):
         return f"Error: file not found: {image_path}"
-    with open(image_path, "rb") as f:
+
+    path = _resize_if_needed(image_path)
+
+    with open(path, "rb") as f:
         b64 = base64.b64encode(f.read()).decode("utf-8")
-    mime = mimetypes.guess_type(image_path)[0] or "image/png"
+    mime = mimetypes.guess_type(path)[0] or "image/png"
     if not mime.startswith("image/"):
         mime = "image/png"
 
@@ -177,11 +199,11 @@ def handle_request(req):
     m = req.get("method", "")
     p = req.get("params", {})
     if m == "initialize":
-        return send_response(rid, {"protocolVersion": "2024-11-05", "capabilities": {"tools": {}}, "serverInfo": {"name": "deepseek-vision-bridge", "version": "1.0.0"}})
+        return send_response(rid, {"protocolVersion": "2024-11-05", "capabilities": {"tools": {}}, "serverInfo": {"name": "deepseek-vision-bridge", "version": "2.0.0"}})
     elif m == "notifications/initialized":
         return
     elif m == "tools/list":
-        return send_response(rid, {"tools": [{"name": "describe_image", "description": "Describe image: Qwen3-VL flash then plus, Qwen-VL, GLM-4V, Step-1V, Kimi K2.6, Hunyuan, Yi. Returns detailed Chinese description.", "inputSchema": {"type": "object", "properties": {"file_path": {"type": "string", "description": "Absolute path to image file"}}, "required": ["file_path"]}}]})
+        return send_response(rid, {"tools": [{"name": "describe_image", "description": "Describe image: Qwen3-VL flash first (~0.5s small, ~8s large), then Qwen3-VL plus, Qwen-VL plus/max, GLM-4V, Step-1V, Kimi K2.6 fallback. Images >1024px auto-resized. Returns detailed Chinese description.", "inputSchema": {"type": "object", "properties": {"file_path": {"type": "string", "description": "Absolute path to image file"}}, "required": ["file_path"]}}]})
     elif m == "tools/call":
         tn = p.get("name", "")
         if tn == "describe_image":
