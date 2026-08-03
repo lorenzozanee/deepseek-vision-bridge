@@ -14,6 +14,16 @@ import sys, os, json, base64, urllib.request, urllib.error, mimetypes
 # ═══════════════════════════════════════════════════════════════
 
 PROVIDER_REGISTRY = {
+    "qwen3-vl-flash": {
+        "endpoint": "https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions",
+        "key_file": "qwen",
+        "key_env": "QWEN_API_KEY",
+    },
+    "qwen3-vl-plus": {
+        "endpoint": "https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions",
+        "key_file": "qwen",
+        "key_env": "QWEN_API_KEY",
+    },
     "qwen-vl-plus": {
         "endpoint": "https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions",
         "key_file": "qwen",
@@ -57,6 +67,8 @@ PROVIDER_REGISTRY = {
 }
 
 MODEL_ORDER = [
+    "qwen3-vl-flash",
+    "qwen3-vl-plus",
     "qwen-vl-plus",
     "qwen-vl-max",
     "glm-4v-flash",
@@ -76,6 +88,7 @@ def _load_keys():
     key_names = set()
     for cfg in PROVIDER_REGISTRY.values():
         key_names.add(cfg["key_file"])
+    key_names.add("kimi")  # hardcoded in MODEL_ORDER, not in PROVIDER_REGISTRY
     keys = {}
     for kn in key_names:
         for cfg in PROVIDER_REGISTRY.values():
@@ -168,7 +181,7 @@ def handle_request(req):
     elif m == "notifications/initialized":
         return
     elif m == "tools/list":
-        return send_response(rid, {"tools": [{"name": "describe_image", "description": "Describe image using configurable vision model chain. Returns detailed Chinese description.", "inputSchema": {"type": "object", "properties": {"file_path": {"type": "string", "description": "Absolute path to image file"}}, "required": ["file_path"]}}]})
+        return send_response(rid, {"tools": [{"name": "describe_image", "description": "Describe image: Qwen3-VL flash then plus, Qwen-VL, GLM-4V, Step-1V, Kimi K2.6, Hunyuan, Yi. Returns detailed Chinese description.", "inputSchema": {"type": "object", "properties": {"file_path": {"type": "string", "description": "Absolute path to image file"}}, "required": ["file_path"]}}]})
     elif m == "tools/call":
         tn = p.get("name", "")
         if tn == "describe_image":

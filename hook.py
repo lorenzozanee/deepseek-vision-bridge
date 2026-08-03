@@ -30,6 +30,18 @@ import sys, os, json, base64, tempfile, urllib.request, urllib.error, mimetypes,
 # ═══════════════════════════════════════════════════════════════
 
 PROVIDER_REGISTRY = {
+    "qwen3-vl-flash": {
+        "endpoint": "https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions",
+        "key_file": "qwen",
+        "key_env": "QWEN_API_KEY",
+        "desc": "Alibaba Qwen3-VL-Flash — fastest, ~0.5s"
+    },
+    "qwen3-vl-plus": {
+        "endpoint": "https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions",
+        "key_file": "qwen",
+        "key_env": "QWEN_API_KEY",
+        "desc": "Alibaba Qwen3-VL-Plus — balanced speed/quality"
+    },
     "qwen-vl-plus": {
         "endpoint": "https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions",
         "key_file": "qwen",
@@ -87,7 +99,9 @@ PROVIDER_REGISTRY = {
 # ═══════════════════════════════════════════════════════════════
 
 MODEL_ORDER = [
-    "qwen-vl-plus",     # ★ Recommended: fastest, best Chinese, cheapest
+    "qwen3-vl-flash",   # ★ Fastest: 0.5s small, ~8s large
+    "qwen3-vl-plus",    # Balanced speed/quality
+    "qwen-vl-plus",     # Original Qwen-VL
     "qwen-vl-max",      # Higher quality backup
     "glm-4v-flash",     # Fast alternative
     "step-1v-8b",       # Fast alternative
@@ -111,6 +125,7 @@ def _load_keys():
     key_names = set()
     for cfg in PROVIDER_REGISTRY.values():
         key_names.add(cfg["key_file"])
+    key_names.add("kimi")  # hardcoded in MODEL_ORDER, not in PROVIDER_REGISTRY
 
     keys = {}
     for kn in key_names:
